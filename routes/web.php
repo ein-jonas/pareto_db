@@ -7,9 +7,14 @@ use App\Http\Controllers\Admin\FileController;
 use App\Http\Controllers\Admin\RecordController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\SetupAdminController;
+use App\Http\Controllers\Connect\AuthorizationController;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/home');
+
+Route::get('/connect/authorize', [AuthorizationController::class, 'start'])
+    ->middleware('throttle:connect')
+    ->name('connect.start');
 
 Route::middleware('guest')->group(function (): void {
     Route::get('/setup', [SetupAdminController::class, 'show'])->name('setup');
@@ -24,6 +29,11 @@ Route::middleware('guest')->group(function (): void {
 });
 
 Route::middleware('auth')->group(function (): void {
+    Route::get('/connect/{requestId}', [AuthorizationController::class, 'show'])
+        ->name('connect.show');
+    Route::post('/connect/{requestId}/approve', [AuthorizationController::class, 'approve'])
+        ->middleware('throttle:connect')
+        ->name('connect.approve');
     Route::get('/home', DashboardController::class)->name('home');
     Route::post('/admin/apps', [AppController::class, 'store'])->name('admin.apps.store');
     Route::get('/admin/apps/{appId}', [AppController::class, 'show'])->name('admin.apps.show');

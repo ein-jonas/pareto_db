@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\V1\StoreFileRequest;
 use App\Http\Resources\Api\V1\FileResource;
 use App\Models\App;
+use App\Models\AppGrant;
 use App\Models\Record;
 use App\Models\StoredFile;
 use App\Models\User;
@@ -37,6 +38,11 @@ class FileController extends Controller
 
         $size = (int) $upload->getSize();
         abort_if($size > $this->maxUploadBytes(), 413, 'File exceeds the upload limit.');
+        $grant = $request->attributes->get('datahort_grant');
+        if ($grant instanceof AppGrant && $grant->max_storage_bytes !== null) {
+            $usedBytes = (int) $app->files()->sum('size_bytes');
+            abort_if($usedBytes + $size > $grant->max_storage_bytes, 413, 'App storage quota exceeded.');
+        }
 
         $originalName = basename(str_replace('\\', '/', $upload->getClientOriginalName())) ?: 'file';
         abort_if(Str::length($originalName) > 255, 422, 'Filename is too long.');

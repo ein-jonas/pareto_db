@@ -33,4 +33,10 @@ class App extends Model
     {
         return $this->hasMany(StoredFile::class);
     }
+
+    /** @return HasMany<AppGrant, $this> */
+    public function grants(): HasMany
+    {
+        return $this->hasMany(AppGrant::class);
+    }
 }

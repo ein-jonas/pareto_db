@@ -18,13 +18,18 @@ class AppController extends Controller
 {
     public function index(Request $request): AnonymousResourceCollection
     {
-        $apps = $this->owner($request)->apps()->orderBy('slug')->get();
+        $query = $this->owner($request)->apps()->orderBy('slug');
+        if ($request->attributes->get('datahort_auth_source') === 'grant') {
+            $query->whereKey($request->attributes->get('datahort_grant')->app_id);
+        }
+        $apps = $query->get();
 
         return AppResource::collection($apps);
     }
 
     public function store(StoreAppRequest $request): JsonResponse
     {
+        abort_if($request->attributes->get('datahort_auth_source') === 'grant', 403);
         try {
             $app = $this->owner($request)->apps()->create($request->validated());
         } catch (UniqueConstraintViolationException) {

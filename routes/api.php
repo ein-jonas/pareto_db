@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\V1\AppController;
 use App\Http\Controllers\Api\V1\CollectionController;
+use App\Http\Controllers\Api\V1\ConnectTokenController;
 use App\Http\Controllers\Api\V1\FileController;
 use App\Http\Controllers\Api\V1\RecordController;
 use Illuminate\Http\JsonResponse;
@@ -10,8 +11,11 @@ use Illuminate\Support\Facades\Route;
 Route::prefix('v1')->name('api.v1.')->group(function (): void {
     Route::get('/health', fn (): JsonResponse => response()->json(['status' => 'ok']))
         ->name('health');
+    Route::post('/connect/token', ConnectTokenController::class)
+        ->middleware('throttle:connect')
+        ->name('connect.token');
 
-    Route::middleware(['web', 'auth'])->group(function (): void {
+    Route::middleware(['web', 'datahort.auth'])->group(function (): void {
         Route::get('/apps', [AppController::class, 'index'])->name('apps.index');
         Route::post('/apps', [AppController::class, 'store'])->name('apps.store');
         Route::get('/apps/{appId}', [AppController::class, 'show'])->name('apps.show');

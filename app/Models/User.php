@@ -37,4 +37,10 @@ class User extends Authenticatable
     {
         return $this->hasMany(App::class, 'owner_id');
     }
+
+    /** @return HasMany<AppGrant, $this> */
+    public function grants(): HasMany
+    {
+        return $this->hasMany(AppGrant::class, 'owner_id');
+    }
 }
