@@ -31,7 +31,7 @@ class AppController extends Controller
         $app = $this->findOwnedApp($request, $appId);
         $app->load([
             'collections' => fn ($query) => $query->withCount('records')->orderBy('slug'),
-            'files' => fn ($query) => $query->latest()->limit(20),
+            'grants' => fn ($query) => $query->with('origins')->latest(),
         ]);
 
         return view('admin.apps.show', ['app' => $app]);

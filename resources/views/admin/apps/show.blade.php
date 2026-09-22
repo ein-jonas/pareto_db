@@ -11,7 +11,7 @@
         <div>
             <p class="eyebrow">App · {{ $app->slug }}</p>
             <h1>{{ $app->name }}</h1>
-            <p class="lede">{{ $app->collections->count() }} Collections · {{ $app->files->count() }} zuletzt geladene Dateien</p>
+            <p class="lede">{{ $app->collections->count() }} Collections · {{ $app->grants->whereNull('revoked_at')->count() ? 'verbunden' : 'nicht verbunden' }}</p>
         </div>
         <form method="post" action="{{ route('admin.apps.destroy', $app) }}" onsubmit="return confirm('App samt Collections und Datensätzen wirklich löschen?')">
             @csrf
@@ -40,52 +40,64 @@
             @endforelse
         </section>
 
-        <aside class="panel form-panel">
-            <div class="panel-heading"><h2>Neue Collection</h2></div>
-            <form method="post" action="{{ route('admin.collections.store', $app) }}">
-                @csrf
-                <label for="collection-slug">Kurzname</label>
-                <input id="collection-slug" name="slug" value="{{ old('slug') }}" required maxlength="100" pattern="[a-z0-9]+(?:-[a-z0-9]+)*" placeholder="articles">
+        <aside class="panel connection-panel">
+            <div class="panel-heading"><h2>Verbindung</h2></div>
+            @forelse ($app->grants as $grant)
+                <div class="connection-summary">
+                    <span class="status-pill {{ $grant->revoked_at ? 'status-revoked' : '' }}">
+                        {{ $grant->revoked_at ? 'Widerrufen' : 'Aktiv' }}
+                    </span>
+                    <small>{{ match ($grant->access_mode->value) {
+                        'app_token' => 'App-Token',
+                        'api_key' => 'API-Key',
+                        'public' => 'Öffentlich',
+                    } }}</small>
+                </div>
 
-                <label for="collection-type">Typ</label>
-                <input id="collection-type" name="type" value="{{ old('type', 'default') }}" required maxlength="100" pattern="[a-z0-9]+(?:-[a-z0-9]+)*">
+                @if ($grant->revoked_at)
+                    <div class="empty-state">
+                        <p>Diese Verbindung ist nicht mehr gültig. Öffne den Verbindungsdialog erneut, um einen neuen Zugang einzurichten.</p>
+                    </div>
+                @else
+                    <form method="post" action="{{ route('admin.grants.update', [$app, $grant]) }}">
+                        @csrf
+                        @method('PATCH')
+                        <label for="origin-{{ $grant->id }}">Erlaubte Origin</label>
+                        <input id="origin-{{ $grant->id }}" name="origin" value="{{ old('origin', $grant->origins->first()?->origin) }}" required>
+                        <small>Nur Anfragen dieser Website werden akzeptiert.</small>
 
-                <label for="collection-attributes">Attribute <span>(JSON, optional)</span></label>
-                <textarea id="collection-attributes" name="attributes_json" rows="5" placeholder='{"description":"Artikel"}'>{{ old('attributes_json') }}</textarea>
+                        <fieldset class="scope-list">
+                            <legend>Rechte</legend>
+                            @foreach ([
+                                'db:read' => 'Daten lesen',
+                                'db:write' => 'Daten schreiben',
+                                'files:read' => 'Dateien lesen',
+                                'files:write' => 'Dateien schreiben',
+                            ] as $scope => $label)
+                                <label class="scope-option">
+                                    <input type="checkbox" name="scopes[]" value="{{ $scope }}" @checked(in_array($scope, old('scopes', $grant->scopes), true))>
+                                    <span><strong>{{ $label }}</strong><small>{{ $scope }}</small></span>
+                                </label>
+                            @endforeach
+                        </fieldset>
 
-                <button class="button button-primary" type="submit">Collection anlegen</button>
-            </form>
+                        <label for="storage-{{ $grant->id }}">Speicherlimit <span>(MB, optional)</span></label>
+                        <input id="storage-{{ $grant->id }}" name="max_storage_mb" type="number" min="0.1" max="1000000" step="0.1" value="{{ old('max_storage_mb', $grant->max_storage_bytes ? round($grant->max_storage_bytes / 1024 / 1024, 1) : '') }}" placeholder="unbegrenzt">
+
+                        <button class="button button-primary" type="submit">Einstellungen speichern</button>
+                    </form>
+                    <form class="revoke-form" method="post" action="{{ route('admin.grants.destroy', [$app, $grant]) }}" onsubmit="return confirm('Verbindung wirklich widerrufen? Der aktuelle Zugang funktioniert danach sofort nicht mehr.')">
+                        @csrf
+                        @method('DELETE')
+                        <button class="button button-danger" type="submit">Verbindung widerrufen</button>
+                    </form>
+                @endif
+            @empty
+                <div class="empty-state">
+                    <strong>Noch keine Verbindung.</strong>
+                    <p>Die Einstellungen erscheinen hier, sobald sich eine Anwendung über Datahort Connect verbunden hat.</p>
+                </div>
+            @endforelse
         </aside>
     </div>
-
-    <section class="panel section-gap">
-        <div class="panel-heading"><h2>Dateien</h2><span class="meta">max. {{ Number::fileSize(config('datahort.max_upload_bytes')) }}</span></div>
-        <form class="upload-form" method="post" action="{{ route('admin.files.store', $app) }}" enctype="multipart/form-data">
-            @csrf
-            <div>
-                <label for="file-upload">Datei</label>
-                <input id="file-upload" type="file" name="upload" required>
-            </div>
-            <div>
-                <label for="logical-path">Logischer Pfad <span>(optional)</span></label>
-                <input id="logical-path" name="logical_path" placeholder="bilder/logo.png">
-            </div>
-            <button class="button button-primary" type="submit">Hochladen</button>
-        </form>
-        @forelse ($app->files as $file)
-            <div class="list-row file-row">
-                <a href="{{ route('api.v1.files.content', $file) }}">
-                    <strong>{{ $file->original_name }}</strong><small>{{ $file->logical_path }}</small>
-                </a>
-                <span class="meta">{{ Number::fileSize($file->size_bytes) }}</span>
-                <form method="post" action="{{ route('admin.files.destroy', $file) }}" onsubmit="return confirm('Datei wirklich löschen?')">
-                    @csrf
-                    @method('DELETE')
-                    <button class="icon-button" type="submit" aria-label="{{ $file->original_name }} löschen">×</button>
-                </form>
-            </div>
-        @empty
-            <div class="empty-state"><p>Noch keine Dateien gespeichert.</p></div>
-        @endforelse
-    </section>
 @endsection

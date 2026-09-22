@@ -109,7 +109,8 @@ class AdminDashboardTest extends TestCase
         $this->actingAs($owner)
             ->get(route('admin.apps.show', $app))
             ->assertOk()
-            ->assertSee('notes/note.txt');
+            ->assertDontSee('notes/note.txt')
+            ->assertDontSee('Hochladen');
 
         $this->actingAs($owner)
             ->delete(route('admin.files.destroy', $file))

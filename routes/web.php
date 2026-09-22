@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\AppController;
 use App\Http\Controllers\Admin\CollectionController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\FileController;
+use App\Http\Controllers\Admin\GrantController;
 use App\Http\Controllers\Admin\RecordController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\SetupAdminController;
@@ -38,6 +39,10 @@ Route::middleware('auth')->group(function (): void {
     Route::post('/admin/apps', [AppController::class, 'store'])->name('admin.apps.store');
     Route::get('/admin/apps/{appId}', [AppController::class, 'show'])->name('admin.apps.show');
     Route::delete('/admin/apps/{appId}', [AppController::class, 'destroy'])->name('admin.apps.destroy');
+    Route::patch('/admin/apps/{appId}/grants/{grantId}', [GrantController::class, 'update'])
+        ->name('admin.grants.update');
+    Route::delete('/admin/apps/{appId}/grants/{grantId}', [GrantController::class, 'destroy'])
+        ->name('admin.grants.destroy');
     Route::post('/admin/apps/{appId}/files', [FileController::class, 'upload'])->name('admin.files.store');
     Route::delete('/admin/files/{fileId}', [FileController::class, 'delete'])->name('admin.files.destroy');
     Route::post('/admin/apps/{appId}/collections', [CollectionController::class, 'store'])
