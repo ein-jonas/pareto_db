@@ -76,6 +76,10 @@ form > small { display: block; margin-top: 6px; color: var(--muted); }
 .connection-summary { display: flex; align-items: center; justify-content: space-between; padding: 16px 22px 0; color: var(--muted); }
 .status-pill { padding: 5px 9px; color: var(--green-dark); background: var(--green-soft); border-radius: 99px; font-size: 12px; font-weight: 800; }
 .status-revoked { color: var(--red); background: #faeaea; }
+.storage-usage { margin: 16px 22px 0; padding: 14px; background: #f7f9f6; border: 1px solid var(--line); border-radius: 9px; }
+.storage-usage-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; font-size: 13px; }
+.storage-usage-heading span { color: var(--muted); text-align: right; }
+.storage-usage progress { display: block; width: 100%; height: 8px; margin-top: 11px; accent-color: var(--green); }
 .scope-list { display: grid; gap: 8px; margin: 20px 0 0; padding: 0; border: 0; }
 .scope-list legend { margin-bottom: 8px; font-size: 13px; font-weight: 750; }
 .scope-list .scope-option { padding: 9px 11px; }

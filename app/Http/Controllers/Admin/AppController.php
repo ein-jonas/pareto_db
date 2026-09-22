@@ -33,8 +33,12 @@ class AppController extends Controller
             'collections' => fn ($query) => $query->withCount('records')->orderBy('slug'),
             'grants' => fn ($query) => $query->with('origins')->latest(),
         ]);
+        $app->loadSum('files', 'size_bytes');
 
-        return view('admin.apps.show', ['app' => $app]);
+        return view('admin.apps.show', [
+            'app' => $app,
+            'storageUsedBytes' => (int) $app->files_sum_size_bytes,
+        ]);
     }
 
     public function destroy(Request $request, string $appId): RedirectResponse

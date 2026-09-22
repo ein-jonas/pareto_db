@@ -6,6 +6,7 @@ use App\AccessMode;
 use App\CredentialType;
 use App\Models\App;
 use App\Models\AppGrant;
+use App\Models\StoredFile;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -28,6 +29,24 @@ class GrantControllerTest extends TestCase
             ->assertSee('Daten lesen')
             ->assertDontSee('Neue Collection')
             ->assertDontSee('Hochladen');
+    }
+
+    public function test_app_page_shows_total_storage_usage_and_limit(): void
+    {
+        $owner = User::factory()->create();
+        $app = App::factory()->for($owner, 'owner')->create();
+        $grant = $this->grant($owner, $app);
+        $grant->update(['max_storage_bytes' => 1048576]);
+        StoredFile::factory()->forApp($app)->create(['size_bytes' => 262144]);
+        StoredFile::factory()->forApp($app)->create(['size_bytes' => 131072]);
+        StoredFile::factory()->create(['size_bytes' => 2097152]);
+
+        $this->actingAs($owner)
+            ->get(route('admin.apps.show', $app))
+            ->assertOk()
+            ->assertViewHas('storageUsedBytes', 393216)
+            ->assertSee('Speicherverbrauch')
+            ->assertSee('value="393216" max="1048576"', false);
     }
 
     public function test_owner_can_update_origin_scopes_and_storage_limit(): void

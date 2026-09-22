@@ -54,6 +54,25 @@
                     } }}</small>
                 </div>
 
+                <div class="storage-usage">
+                    <div class="storage-usage-heading">
+                        <strong>Speicherverbrauch</strong>
+                        <span>
+                            {{ Number::fileSize($storageUsedBytes) }}
+                            @if ($grant->max_storage_bytes)
+                                von {{ Number::fileSize($grant->max_storage_bytes) }}
+                            @else
+                                · kein Limit
+                            @endif
+                        </span>
+                    </div>
+                    @if ($grant->max_storage_bytes)
+                        <progress value="{{ $storageUsedBytes }}" max="{{ $grant->max_storage_bytes }}">
+                            {{ min(100, round($storageUsedBytes / $grant->max_storage_bytes * 100)) }} %
+                        </progress>
+                    @endif
+                </div>
+
                 @if ($grant->revoked_at)
                     <div class="empty-state">
                         <p>Diese Verbindung ist nicht mehr gültig. Öffne den Verbindungsdialog erneut, um einen neuen Zugang einzurichten.</p>
