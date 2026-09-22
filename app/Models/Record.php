@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 #[Fillable(['type', 'slug', 'attributes', 'visibility'])]
@@ -27,6 +28,12 @@ class Record extends Model
     public function collection(): BelongsTo
     {
         return $this->belongsTo(Collection::class);
+    }
+
+    /** @return HasMany<StoredFile, $this> */
+    public function files(): HasMany
+    {
+        return $this->hasMany(StoredFile::class);
     }
 
     /** @return array<string, string> */

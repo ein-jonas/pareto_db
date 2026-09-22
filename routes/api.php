@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\V1\AppController;
 use App\Http\Controllers\Api\V1\CollectionController;
+use App\Http\Controllers\Api\V1\FileController;
 use App\Http\Controllers\Api\V1\RecordController;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Route;
@@ -35,5 +36,10 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
         Route::get('/records/{recordId}', [RecordController::class, 'show'])->name('records.show');
         Route::patch('/records/{recordId}', [RecordController::class, 'update'])->name('records.update');
         Route::delete('/records/{recordId}', [RecordController::class, 'destroy'])->name('records.destroy');
+
+        Route::post('/apps/{appId}/files', [FileController::class, 'store'])->name('files.store');
+        Route::get('/files/{fileId}', [FileController::class, 'show'])->name('files.show');
+        Route::get('/files/{fileId}/content', [FileController::class, 'content'])->name('files.content');
+        Route::delete('/files/{fileId}', [FileController::class, 'destroy'])->name('files.destroy');
     });
 });

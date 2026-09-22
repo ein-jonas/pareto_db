@@ -27,4 +27,10 @@ class App extends Model
     {
         return $this->hasMany(Collection::class);
     }
+
+    /** @return HasMany<StoredFile, $this> */
+    public function files(): HasMany
+    {
+        return $this->hasMany(StoredFile::class);
+    }
 }
