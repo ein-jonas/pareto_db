@@ -23,6 +23,13 @@ class FileController extends Controller
 {
     public function store(StoreFileRequest $request, string $appId): JsonResponse
     {
+        $storedFile = $this->storeUploadedFile($request, $appId);
+
+        return (new FileResource($storedFile))->response()->setStatusCode(201);
+    }
+
+    protected function storeUploadedFile(StoreFileRequest $request, string $appId): StoredFile
+    {
         $owner = $this->owner($request);
         $app = $owner->apps()->findOrFail($appId);
         $upload = $request->file('upload');
@@ -72,7 +79,7 @@ class FileController extends Controller
             throw $exception;
         }
 
-        return (new FileResource($storedFile))->response()->setStatusCode(201);
+        return $storedFile;
     }
 
     public function show(Request $request, string $fileId): FileResource
@@ -116,7 +123,7 @@ class FileController extends Controller
         return $record;
     }
 
-    private function findOwnedFile(Request $request, string $fileId): StoredFile
+    protected function findOwnedFile(Request $request, string $fileId): StoredFile
     {
         return StoredFile::query()
             ->whereBelongsTo($this->owner($request), 'owner')
